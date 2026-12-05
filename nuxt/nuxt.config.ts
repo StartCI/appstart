@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   vite:{
     server: {
-      allowedHosts: [process.env?.DDEV_HOSTNAME??'*']
+      allowedHosts: true
     }
   },
   router: {
