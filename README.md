@@ -1,5 +1,85 @@
 # CodeIgniter 4 Application Starter
 
+## Criando um novo projeto a partir deste template (boiler)
+
+Este repositório é um template de projeto: **CodeIgniter 4 (API em `/api`) + Nuxt (front-end) + DDEV**
+com nginx roteando `/api/*` para o CodeIgniter e todo o restante para o Nuxt.
+
+### Opção 1: degit (recomendada)
+
+O [degit](https://github.com/Rich-Harris/degit) baixa o snapshot do template
+**sem o histórico git** — rápido e sem instalar nada globalmente:
+
+```bash
+npx degit StartCI/appstart meu-projeto
+# ou, com Bun:
+bunx degit StartCI/appstart meu-projeto
+# ou, com o fork mantido do degit:
+bunx tiged StartCI/appstart meu-projeto
+```
+
+Depois, inicialize o git e prepare o DDEV:
+
+```bash
+cd meu-projeto
+
+git init && git add -A && git commit -m "chore: bootstrap from template"
+
+ddev config --auto \
+    --project-name=meu-projeto \
+    --project-type=php \
+    --docroot=. \
+    --webserver-type=nginx-fpm \
+    --php-version=8.4 \
+    --database=mariadb:12.3 \
+    --nodejs-version=24
+
+ddev start
+ddev composer install --no-interaction
+ddev exec "cd /var/www/html/nuxt && npm install"
+
+# O daemon do Nuxt falha no primeiro start (node_modules ainda não existia);
+# após o npm install, reinicie o processo:
+ddev exec "supervisorctl restart webextradaemons:nuxt"
+```
+
+Pronto:
+
+- **App (Nuxt):** <https://meu-projeto.ddev.site>
+- **API (CodeIgniter):** <https://meu-projeto.ddev.site/api>
+
+> [!NOTE]
+> Se usar PHP 8.6, instale as dependências com
+> `ddev composer install --ignore-platform-req=php` — algumas dependências do
+> lockfile ainda não declaram suporte ao 8.6.
+
+### Opção 2: script automatizado
+
+O template inclui o `create-project.sh`, que executa todo o fluxo acima
+(clone, git novo, `ddev config`, `ddev start`, composer e npm) em um comando:
+
+```bash
+./create-project.sh ~/meu-projeto
+```
+
+### Opção 3: bun create (nativo do Bun)
+
+```bash
+bun create StartCI/appstart meu-projeto
+```
+
+Baixa o template, inicia o git e roda `bun install` automaticamente.
+Os passos do DDEV (`ddev config`, `ddev start`, installs) continuam manuais,
+conforme a Opção 1.
+
+### Alternativas ao degit
+
+| Ferramenta | Comando | Observação |
+|---|---|---|
+| tiged | `bunx tiged StartCI/appstart dir` | Fork mantido do degit, mesma sintaxe |
+| giget | `npx giget gh:StartCI/appstart dir` | Usado pelo ecossistema Nuxt/Astro |
+| GitHub Template | `gh repo create dir --template StartCI/appstart --clone` | Cria o repo novo no GitHub com remote pronto |
+
 ## What is CodeIgniter?
 
 CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
